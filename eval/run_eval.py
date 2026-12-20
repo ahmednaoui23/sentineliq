@@ -12,6 +12,8 @@ Mesures (déterministes, auditables) :
   - retry_rate                 : rapports ayant nécessité une correction
   - citation_validity_rate     : sources citées existantes et non vides
   - overconfidence_rate        : rapports au langage trop catégorique
+  - severity_claim_rate        : rapports qui inventent un stade de défaut (le classifieur ne le mesure pas)
+  - urgency_consistency_rate   : texte cohérent avec l'urgence décidée par la politique
   - ambiguity_handling_rate    : (cas ambigus) seconde classe nommée + incertitude exprimée
   - retrieval_hit@3            : le RAG ramène le bon document sur des requêtes neutres
 
@@ -82,7 +84,7 @@ def main() -> None:
     if args.provider != "auto":
         os.environ["SENTINELIQ_LLM_PROVIDER"] = args.provider
 
-    from app.agents import checks
+    from app.agents import checks, policy
     from app.bootstrap import build_runtime
     from app.observability import flush
     from app.schemas.classification import ClassifyRequest
@@ -112,6 +114,8 @@ def main() -> None:
             "verification_passed": v["verification_passed"],
             "citations_valid": bool(d["sources_cited"]) and set(d["sources_cited"]) <= allowed,
             "overconfident": bool(checks.overconfident_terms(text)),
+            "severity_claim": bool(checks.severity_claims(text)),
+            "urgency_consistent": not checks.urgency_contradictions(text, policy.decide(co, [], True)["urgency_level"]),
             "ambiguity_handled": checks.mentions_class(text, co["second_closest_class"]) and checks.has_hedge(text),
             "urgency": e["urgency_level"],
             "escalated": e["escalate_to_human"],
@@ -143,6 +147,8 @@ def main() -> None:
         "retry_rate": round(sum(r["attempts"] > 1 for r in records) / len(records), 3),
         "citation_validity_rate": rate(records, "citations_valid"),
         "overconfidence_rate": rate(records, "overconfident"),
+        "severity_claim_rate": rate(records, "severity_claim"),
+        "urgency_consistency_rate": rate(records, "urgency_consistent"),
         "ambiguity_handling_rate": rate(ambiguous, "ambiguity_handled"),
         "escalation_rate": rate(records, "escalated"),
         "retrieval_hit_at_3": round(hits, 3),

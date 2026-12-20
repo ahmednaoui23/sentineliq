@@ -70,6 +70,9 @@ python -m eval.run_eval --n 10 --provider groq             # évaluation du pipe
   catégorique, seconde classe nommée en cas d'ambiguïté) puis un LLM critique sur le support documentaire.
   En cas d'échec, l'agent de diagnostic est relancé avec les corrections demandées ; après 2 tentatives,
   le rapport est marqué non validé et escaladé à un humain (échec sûr).
+- **Urgence décidée avant la rédaction.** La politique fixe l'urgence d'abord ; l'agent de diagnostic la reçoit
+  et ne peut pas la contredire, ni inventer un stade de défaut (le classifieur ne mesure pas la sévérité).
+  Corrigé après une mesure réelle : un premier jet recommandait « le prochain arrêt » alors que l'urgence était haute.
 - **Escalade déterministe.** L'urgence dépend de la classe, de l'ambiguïté et de la tendance récente de
   l'équipement, pas d'un LLM : une décision d'urgence doit être auditable.
 - **RAG lexical (TF-IDF) assumé.** Pour 5 documents, il est déterministe et testable hors ligne ; la

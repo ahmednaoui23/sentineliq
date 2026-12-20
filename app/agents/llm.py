@@ -133,7 +133,11 @@ class MockLLM:
             )
         else:
             text += " Le résultat est cohérent avec la signature attendue, sous réserve de confirmation par mesure."
-        action = "Planifier une inspection de confirmation lors du prochain arrêt, avant toute décision de remplacement."
+        action = {
+            "high": "Inspecter et décider du remplacement en priorité, avant le prochain cycle de production.",
+            "medium": "Planifier une inspection de confirmation à court terme, avant toute décision de remplacement.",
+            "low": "Poursuivre la surveillance standard selon le plan de maintenance.",
+        }[payload.get("decided_urgency", "medium")]
         return {"diagnosis": text, "recommended_action": action, "sources_cited": cited}
 
 

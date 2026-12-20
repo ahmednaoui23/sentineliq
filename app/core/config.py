@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     llm_provider: str = "auto"  # auto | groq | mock
     groq_model: str = "openai/gpt-oss-120b"
     groq_verifier_model: str = "openai/gpt-oss-20b"
-    max_verification_attempts: int = 2
+    max_verification_attempts: int = 3
     history_window: int = 5
 
     log_level: str = "INFO"

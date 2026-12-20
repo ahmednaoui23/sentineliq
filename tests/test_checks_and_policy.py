@@ -55,3 +55,36 @@ def test_policy_fails_safe_when_verification_fails():
     co = {"predicted_class": "healthy", "second_closest_class": "ball_fault", "ambiguous": False}
     out = policy.decide(co, [], False)
     assert out["escalate_to_human"] and out["urgency_level"] != "low"
+
+
+def test_severity_invention_is_flagged():
+    d = good("Défaut naissant de bague extérieure probable [outer_race_fault#3].")
+    r = checks.run_rule_checks(d, CO_CLEAR | {"predicted_class": "outer_race_fault"}, ALLOWED)
+    assert not r["severity_ok"]
+
+
+def test_high_urgency_rejects_wait_for_next_stop():
+    d = good("Défaut de bague extérieure probable [outer_race_fault#3], à inspecter lors du prochain arrêt programmé.")
+    co = CO_CLEAR | {"predicted_class": "outer_race_fault"}
+    assert not checks.run_rule_checks(d, co, ALLOWED, planned_urgency="high")["urgency_consistent"]
+    assert checks.run_rule_checks(d, co, ALLOWED, planned_urgency="medium")["urgency_consistent"]
+
+
+def test_low_urgency_rejects_alarmist_wording():
+    assert checks.urgency_contradictions("Remplacement immédiat requis.", "low")
+
+
+def test_exact_failing_text_from_groq_is_still_caught():
+    t = "Effectuer immédiatement une inspection visuelle de la bague intérieure lors du prochain arrêt programmé."
+    assert checks.urgency_contradictions(t, "high")
+
+
+def test_wording_without_waiting_for_next_stop_is_accepted():
+    t = "Inspecter en priorité, sans attendre le prochain arrêt programmé, et préparer le remplacement."
+    assert checks.urgency_contradictions(t, "high") == []
+
+
+def test_guidance_is_consistent_with_its_own_urgency():
+    for level, text in policy.ACTION_GUIDANCE.items():
+        assert checks.urgency_contradictions(text, level) == []
+        assert checks.severity_claims(text) == []

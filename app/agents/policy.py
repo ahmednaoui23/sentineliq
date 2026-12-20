@@ -9,6 +9,13 @@ la tendance récente de l'équipement et le résultat de la vérification.
 from __future__ import annotations
 
 FAULTS = {"inner_race_fault", "outer_race_fault", "ball_fault"}
+
+# Formulation de référence de l'action recommandée, imposée à l'agent de diagnostic selon l'urgence décidée
+ACTION_GUIDANCE = {
+    "high": "Inspecter en priorité et préparer la décision de remplacement, sans attendre un arrêt programmé.",
+    "medium": "Planifier une inspection à court terme, avant toute décision de remplacement.",
+    "low": "Poursuivre la surveillance standard selon le plan de maintenance conditionnelle.",
+}
 _ORDER = ["low", "medium", "high"]
 
 

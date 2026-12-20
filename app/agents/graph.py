@@ -58,6 +58,12 @@ class Pipeline:
         self.max_attempts = settings.max_verification_attempts
         self.graph = self._build()
 
+    def _planned(self, state: PipelineState) -> dict:
+        """Urgence décidée AVANT la rédaction (hypothèse : vérification réussie), pour que le texte lui soit cohérent."""
+        return policy.decide(
+            state["classifier_output"], state.get("history", []), True, window=self.settings.history_window
+        )
+
     # ------------------------------------------------------------------ nodes
     def _build(self):
         def retrieve(state: PipelineState) -> dict:
@@ -69,8 +75,12 @@ class Pipeline:
 
         def diagnose(state: PipelineState) -> dict:
             co = state["classifier_output"]
+            planned = self._planned(state)
             payload = {
                 "classifier_output": _compact_classifier(co),
+                "decided_urgency": planned["urgency_level"],
+                "action_guidance": policy.ACTION_GUIDANCE[planned["urgency_level"]],
+                "urgency_rationale": planned["rationale"],
                 "passages": [{"id": p["id"], "text": p["text"]} for p in state["passages"]],
                 "feedback_to_fix": state.get("feedback", []),
             }
@@ -91,7 +101,9 @@ class Pipeline:
         def verify(state: PipelineState) -> dict:
             co, diag = state["classifier_output"], state["diagnosis"]
             allowed = {p["id"] for p in state["passages"]}
-            rules = checks.run_rule_checks(diag, co, allowed)
+            rules = checks.run_rule_checks(
+                diag, co, allowed, planned_urgency=self._planned(state)["urgency_level"]
+            )
             issues = list(rules["issues"])
             grounded: bool | None = None  # None = non évalué (les règles ont déjà échoué)
 
@@ -121,6 +133,7 @@ class Pipeline:
                 "citation_check": "passed" if rules["citation_ok"] else "failed",
                 "grounding_check": "skipped" if grounded is None else ("passed" if grounded else "failed"),
                 "ambiguity_check": "passed" if rules["ambiguity_ok"] else "failed",
+                "consistency_check": "passed" if rules["severity_ok"] and rules["urgency_consistent"] else "failed",
                 "issues": issues,
             }
             return {"verification": verification, "feedback": issues}

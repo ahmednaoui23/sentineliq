@@ -27,6 +27,7 @@ class VerificationAgentOutput(BaseModel):
     citation_check: Literal["passed", "failed"]
     grounding_check: Literal["passed", "failed", "skipped"]
     ambiguity_check: Literal["passed", "failed"]
+    consistency_check: Literal["passed", "failed"] = "passed"
     issues: list[str]
 
 
