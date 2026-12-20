@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+*.egg-info/
+
+# Données externes (dataset CWRU) : à retélécharger / copier dans data/
+data/*
+!data/.gitkeep
+*.npz

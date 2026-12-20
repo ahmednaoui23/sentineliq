@@ -1,0 +1,21 @@
+{
+  "model_version": "siamese_v1",
+  "embedding_dim": 64,
+  "image_size": 32,
+  "input_channels": 1,
+  "class_names": [
+    "healthy",
+    "inner_race_fault",
+    "outer_race_fault",
+    "ball_fault"
+  ],
+  "ambiguity_threshold": 0.5,
+  "test_f2_score": 0.8806294902099465,
+  "test_pr_auc": 0.8508535020055192,
+  "recall_per_class": {
+    "healthy": 1.0,
+    "inner_race_fault": 0.9768115942028985,
+    "outer_race_fault": 0.6782608695652174,
+    "ball_fault": 0.8724637681159421
+  }
+}
